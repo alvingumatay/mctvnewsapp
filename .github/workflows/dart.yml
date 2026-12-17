@@ -1,10 +1,10 @@
-name: Build iOS IPA (Dart 2 Legacy)
+name: Build iOS Simulator for Appetize
 
 on:
   workflow_dispatch:
 
 jobs:
-  build-ios:
+  build-simulator:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
@@ -17,17 +17,16 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Build unsigned iOS app
-        run: flutter build ios --release --no-codesign
+      - name: Build for iOS Simulator
+        run: flutter build ios --simulator
 
-      - name: Package into unsigned IPA
+      - name: Zip Runner.app for Appetize.io
         run: |
-          mkdir -p Payload
-          cp -r build/ios/iphoneos/Runner.app Payload/
-          zip -r mctvnewsapp-unsigned.ipa Payload
+          cd build/ios/iphonesimulator
+          zip -r ../../../mctvnewsapp-simulator.zip Runner.app
 
-      - name: Upload IPA artifact
+      - name: Upload Simulator Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: mctvnewsapp-ios-ipa
-          path: mctvnewsapp-unsigned.ipa
+          name: appetize-ios-simulator
+          path: mctvnewsapp-simulator.zip
